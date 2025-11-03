@@ -11,7 +11,7 @@ void setup() {
 	BiosIoInit();
 	BiosTimerInit();
 
-  Serial.begin(9600);
+  Serial.begin(115200);
   delay(1500);
 	Serial.println("Experimental init");
 }

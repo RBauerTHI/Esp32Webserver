@@ -40,7 +40,6 @@ hw_timer_t *Timer0_Cfg = NULL;
  *  Timer interrupt
  -----------------------------------------------------------------------------*/
 void IRAM_ATTR Timer0_ISR(){
-	digitalWrite(LED_PIN, !digitalRead(LED_PIN));
 	TimerIsrCallout();
 }
 

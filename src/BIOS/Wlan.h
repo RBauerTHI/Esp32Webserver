@@ -1,23 +1,20 @@
 /******************************************************************************
 ** COPYRIGHT:           Rudi Bauer
-** DESCRIPTION:         Config file for Bios.
+** DESCRIPTION:         Export header file for Bios.
 ** DATE CREATED:        25.05.2025
 ******************************************************************************/
 
-#ifndef BIOS_CONFIG_H
-#define BIOS_CONFIG_H
+#ifndef WLAN_H
+#define WLAN_H
 
 /******************************************************************************
 *   INCLUDE FILES
 ******************************************************************************/
+#include <Arduino.h>
 
 /******************************************************************************
 *   EXTERN DEFINES AND MACROS
 ******************************************************************************/
-#define BIOS_CONFIG_VERSION (0x1u)
-
-// pin definitions
-#define LED_PIN 	21
 
 /******************************************************************************
 *   TYPE DEFINITIONS
@@ -26,9 +23,11 @@
 /******************************************************************************
 *   EXTERN VARIABLES AND CONSTANTS DECLARATIONS
 ******************************************************************************/
-
 /******************************************************************************
 *   EXTERN FUNCTION DECLARATIONS
 ******************************************************************************/
+extern void WlanInit(void);
+extern void WlanScanner(void);
+extern void WlanSwitchLed(void);
 
-#endif /* BIOS_CONFIG_H */
+#endif /* WLAN_H */

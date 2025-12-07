@@ -1,21 +1,25 @@
 /******************************************************************************
 ** COPYRIGHT:           Rudi Bauer
-** DESCRIPTION:         Export header file for Bios.
+** DESCRIPTION:         Config file for Bios.
 ** DATE CREATED:        25.05.2025
 ******************************************************************************/
 
-#ifndef BIOS_H
-#define BIOS_H
+#ifndef BIOS_CONFIG_H
+#define BIOS_CONFIG_H
 
 /******************************************************************************
 *   INCLUDE FILES
 ******************************************************************************/
-#include <Arduino.h>
-#include "BiosConfig.h"
 
 /******************************************************************************
 *   EXTERN DEFINES AND MACROS
 ******************************************************************************/
+#define BIOS_CONFIG_VERSION (0x1u)
+
+// pin definitions
+#define LED1_PIN 	21
+#define LED2_PIN 	27
+#define DHT_PIN     25
 
 /******************************************************************************
 *   TYPE DEFINITIONS
@@ -24,13 +28,9 @@
 /******************************************************************************
 *   EXTERN VARIABLES AND CONSTANTS DECLARATIONS
 ******************************************************************************/
-extern void(* BiosReset) (void);
 
 /******************************************************************************
 *   EXTERN FUNCTION DECLARATIONS
 ******************************************************************************/
-extern void BiosIoInit(void);
-extern void BiosTimerInit(void);
-extern void BiosEnableInterrupts(void);
 
-#endif /* BIOS_H */
+#endif /* BIOS_CONFIG_H */

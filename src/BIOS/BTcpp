@@ -1,0 +1,89 @@
+/******************************************************************************
+ ** COPYRIGHT:           Rudi Bauer
+ ** DESCRIPTION:    	 Bios
+ ** DATE CREATED:        25.05.2025
+  ******************************************************************************/
+
+/******************************************************************************
+ *  COMPILER SWITCHES
+ ******************************************************************************/
+
+/******************************************************************************
+  *   INCLUDE FILES
+ ******************************************************************************/
+#include <map>
+#include <BluetoothSerial.h>
+#include "Bios.h"
+#include "BT.h"
+
+/******************************************************************************
+ *   DEFINES AND MACROS
+ ******************************************************************************/
+#if !defined(CONFIG_BT_ENABLED) || !defined(CONFIG_BLUEDROID_ENABLED)
+#error Bluetooth is not enabled! Please run `make menuconfig` to and enable it
+#endif
+#if !defined(CONFIG_BT_SPP_ENABLED)
+#error Serial Bluetooth not available or not enabled. It is only available for the ESP32 chip.
+#endif
+
+/******************************************************************************
+ *   LOCAL VARIABLES AND CONSTANTS
+ ******************************************************************************/
+// Bluetooth Serial Object (Handle)
+BluetoothSerial SerialBT;
+ 
+// ESP32 Bluetooth (Slave) Device Information
+const char *pin = "1234"; // Change this to more secure PIN.
+String device_name = "ESP32-BT-Slave";
+ 
+// Bluetooth Received Byte & Message Buffer Array
+String RxBuffer = "";
+char RxByte;
+ 
+/******************************************************************************
+ *   EXPORTED VARIABLES AND CONSTANTS (AS EXTERN IN H-FILES)
+ ******************************************************************************/
+
+/******************************************************************************
+*   PRIVATE FUNCTIONS
+******************************************************************************/
+
+/******************************************************************************
+  *   EXPORTED FUNCTIONS (AS EXTERN IN H-FILES)
+ ******************************************************************************/
+/*-----------------------------------------------------------------------------
+ *  Init function
+ -----------------------------------------------------------------------------*/
+void BTInit() {
+
+  SerialBT.begin(device_name); //Bluetooth device name
+  Serial.printf("The device with name \"%s\" is started.\nNow you can pair it with Bluetooth!\n", device_name.c_str());
+  SerialBT.setPin(pin);
+  Serial.println("Using PIN");
+}
+
+/*-----------------------------------------------------------------------------
+ *  WiFi Scanner
+ -----------------------------------------------------------------------------*/
+void BTScanner() {
+
+  // Read The Received Bytes & Add Them To Message (RxBuffer) Array
+  if (SerialBT.available()){
+    RxByte = SerialBT.read();
+    if (RxByte != '\n'){
+      RxBuffer += String(RxByte);
+    }
+    else{
+      RxBuffer = "";
+    }
+    Serial.write(RxByte);  
+  }
+  // Check The Received Message & Update Output LED State
+  if (RxBuffer =="led_on"){
+    digitalWrite(LED1_PIN, HIGH);
+  }
+  else if (RxBuffer =="led_off"){
+    digitalWrite(LED1_PIN, LOW);
+  }
+  delay(25);
+}

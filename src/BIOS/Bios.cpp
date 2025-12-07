@@ -63,7 +63,9 @@ void BiosEnableInterrupts()
  -----------------------------------------------------------------------------*/
 void BiosIoInit()
 {
-	pinMode(LED_PIN, OUTPUT);
+	pinMode(LED1_PIN, OUTPUT);
+	pinMode(DHT_PIN, INPUT); // DHT sensor pin
+	pinMode(LED2_PIN, OUTPUT);
 }
 
 /*-----------------------------------------------------------------------------
@@ -77,3 +79,13 @@ void BiosTimerInit()
 	timerAlarmWrite(Timer0_Cfg, 1000000, true);
 	timerAlarmEnable(Timer0_Cfg); //Just Enable
 }
+
+/*-----------------------------------------------------------------------------
+ *  Toggles the LED
+ -----------------------------------------------------------------------------*/
+void BiosToggleLed1()
+{
+	digitalWrite(LED1_PIN, digitalRead(LED1_PIN) ^ 1);       // toggle LED
+}
+
+

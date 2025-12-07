@@ -11,7 +11,7 @@
 #include "GlobalConfig.h"
 #include "BIOS/BiosImport.h"
 #include "BIOS/Bios.h"
-#include "BIOS/Wlan.h"
+#include "WLAN/Wlan.h"
 //#include "BIOS/BT.h"
 #include "HT/ht.h"
 

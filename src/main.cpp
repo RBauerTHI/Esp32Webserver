@@ -1,148 +1,137 @@
-/******************************************************************************
- ** COPYRIGHT:           Rudi Bauer
- ** DESCRIPTION:    	 Bios
- ** DATE CREATED:        25.05.2025
-  ******************************************************************************/
-
-/******************************************************************************
-  *   INCLUDE FILES
- ******************************************************************************/
+/*********
+  Rui Santos & Sara Santos - Random Nerd Tutorials
+  Complete instructions at https://RandomNerdTutorials.com/esp32-websocket-server-sensor/
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files.
+  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+*********/
 #include <Arduino.h>
-#include "GlobalConfig.h"
-#include "BIOS/BiosImport.h"
-#include "BIOS/Bios.h"
-#include "WLAN/Wlan.h"
-//#include "BIOS/BT.h"
-#include "HT/ht.h"
+#include <WiFi.h>
+#include <AsyncTCP.h>
+#include <ESPAsyncWebServer.h>
+#include "LittleFS.h"
+#include <Arduino_JSON.h>
+#include <Adafruit_Sensor.h>
+#include <DHT.h>
 
-/******************************************************************************
- *   DEFINES AND MACROS
- ******************************************************************************/
+// Replace with your network credentials
+const char* ssid = "RudisBox";
+const char* password = "20BoxStar_15";
 
- /******************************************************************************
- *   LOCAL VARIABLES AND CONSTANTS
- ******************************************************************************/
-const TickType_t xFreq100ms = pdMS_TO_TICKS(100); 
-const TickType_t xFreq500ms = pdMS_TO_TICKS(500); 
+// Create AsyncWebServer object on port 80
+AsyncWebServer server(80);
 
-TaskHandle_t tTask100ms; // create task handle
-TaskHandle_t tTask500ms;
-TaskHandle_t tSupervisor;
+// Create a WebSocket object
+AsyncWebSocket ws("/ws");
 
-/******************************************************************************
- *   EXPORTED VARIABLES AND CONSTANTS (AS EXTERN IN H-FILES)
- ******************************************************************************/
-char programVersion[] = "0.0.1";
+// Json Variable to Hold Sensor Readings
+JSONVar readings;
 
-/******************************************************************************
-*   PRIVATE FUNCTIONS
-******************************************************************************/
+// Timer variables
+unsigned long lastTime = 0;
+unsigned long timerDelay = 30000;
 
-/*-----------------------------------------------------------------------------
- *  500ms Task
- -----------------------------------------------------------------------------*/
-void Task500ms(void *parameter) 
-{
-    // Initialise the xLastWakeTime variable with the current time.
-    TickType_t xLastWakeTime;
-    xLastWakeTime = xTaskGetTickCount();
+// Create a sensor object
+DHT dht(25, DHT11);
 
-    // Infinite loop
-    while(TRUE)
-    {
-        // Wait for the next cycle.
-        vTaskDelayUntil( &xLastWakeTime, xFreq500ms );
-
-        // Task content
-        //digitalWrite(LED1_PIN, !digitalRead(LED1_PIN));
-//        Serial.println("Tickcount 500ms: "+ String(xTaskGetTickCount()));
-        ht_500ms();
-    }
+// Init sensor
+void initDHT(){
+ dht.begin();
 }
 
-/*-----------------------------------------------------------------------------
- *  100ms Task
- -----------------------------------------------------------------------------*/
-void Task100ms( void * parameter)
-{
-    // Initialise the xLastWakeTime variable with the current time.
-    TickType_t xLastWakeTime;
-    xLastWakeTime = xTaskGetTickCount();
-
-    // Infinite loop
-    while(TRUE)
-    {
-        // Wait for the next cycle.
-        vTaskDelayUntil( &xLastWakeTime, xFreq100ms );
-
-        // Task content
-        digitalWrite(LED2_PIN, !digitalRead(LED2_PIN));
-    }
+// Get Sensor Readings and return JSON object
+String getSensorReadings(){
+  readings["temperature"] = String(dht.readTemperature());
+  readings["humidity"] =  String(dht.readHumidity());
+  readings["pressure"] = String(dht.readHumidity()/100.0F);
+  String jsonString = JSON.stringify(readings);
+  return jsonString;
 }
 
-/*-----------------------------------------------------------------------------
- *  Supervisor Task
- -----------------------------------------------------------------------------*/
-void Supervisor( void * parameter)
-{
-    // Infinite loop
-    while(TRUE)
-    {
-        delay(2000);
-        Serial.print("TASK: ");
-        Serial.print(pcTaskGetName(tTask100ms)); // Get task name with handler
-        Serial.print(", High Watermark: ");
-        Serial.print(uxTaskGetStackHighWaterMark(tTask100ms));
-        Serial.println();
-        Serial.print("TASK: ");
-        Serial.print(pcTaskGetName(tTask500ms)); // Get task name with handler
-        Serial.print(", High Watermark: ");
-        Serial.print(uxTaskGetStackHighWaterMark(tTask500ms));
-        Serial.println();    }
+// Initialize LittleFS
+void initLittleFS() {
+  if (!LittleFS.begin(true)) {
+    Serial.println("An error has occurred while mounting LittleFS");
+  }
+  Serial.println("LittleFS mounted successfully");
 }
-/********************************************************************/
-// Initialization
-/********************************************************************/
+
+// Initialize WiFi
+void initWiFi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi ..");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print('.');
+    delay(1000);
+  }
+  Serial.println(WiFi.localIP());
+}
+
+void notifyClients(String sensorReadings) {
+  ws.textAll(sensorReadings);
+}
+
+void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
+  AwsFrameInfo *info = (AwsFrameInfo*)arg;
+  if (info->final && info->index == 0 && info->len == len && info->opcode == WS_TEXT) {
+    //data[len] = 0;
+    //String message = (char*)data;
+    // Check if the message is "getReadings"
+    //if (strcmp((char*)data, "getReadings") == 0) {
+      //if it is, send current sensor readings
+      String sensorReadings = getSensorReadings();
+      Serial.print(sensorReadings);
+      notifyClients(sensorReadings);
+    //}
+  }
+}
+
+void onEvent(AsyncWebSocket *server, AsyncWebSocketClient *client, AwsEventType type, void *arg, uint8_t *data, size_t len) {
+  switch (type) {
+    case WS_EVT_CONNECT:
+      Serial.printf("WebSocket client #%u connected from %s\n", client->id(), client->remoteIP().toString().c_str());
+      break;
+    case WS_EVT_DISCONNECT:
+      Serial.printf("WebSocket client #%u disconnected\n", client->id());
+      break;
+    case WS_EVT_DATA:
+      handleWebSocketMessage(arg, data, len);
+      break;
+    case WS_EVT_PONG:
+    case WS_EVT_ERROR:
+      break;
+  }
+}
+
+void initWebSocket() {
+  ws.onEvent(onEvent);
+  server.addHandler(&ws);
+}
+
 void setup() {
-    BiosIoInit();
-	BiosTimerInit();
+  Serial.begin(115200);
+  initDHT();
+  initWiFi();
+  initLittleFS();
+  initWebSocket();
 
-    // create tasks: xTaskCreatePinnedToCore(TaskCode, "TaskName", StackSize, pParameters, Priority, pTaskHandle, CoreID);
-    xTaskCreatePinnedToCore(Task500ms, "500ms", 2048, NULL, 1, &tTask500ms, 1);
-    //xTaskCreatePinnedToCore(Task100ms, "100ms", 2048, NULL, 2, &tTask100ms, 0);
-    xTaskCreatePinnedToCore(Supervisor, "Supervisor", 2048, NULL, 1, &tSupervisor, 1);
+  // Web Server Root URL
+  server.on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/index.html", "text/html");
+  });
 
-    vTaskSuspend(tSupervisor); // Suspend Supervisor task if not needed
+  server.serveStatic("/", LittleFS, "/");
 
-    Serial.begin(115200);
-    delay(1500);
-	#if (USE_SERIAL_DEBUG == TRUE)
-	// Initialize with log level and log output. 
-    Log.begin(LOG_LEVEL_VERBOSE, &Serial);
-	Log.noticeln("=== Welcome to MyEsp32 experiment version  %s === ", programVersion);
-	#endif
-
-    ht_init(); // initialize HT component
-    WlanInit(); // initialize WLAN
-//    BTInit();
+  // Start server
+  server.begin();
 }
 
-/*-----------------------------------------------------------------------------
- *  Implement Timer ISR Callout
- -----------------------------------------------------------------------------*/
-void TimerIsrCallout()
-{
-//  digitalWrite(LED_PIN, !digitalRead(LED_PIN));
-//    Serial.println("Hello world!");
-}
-
-
-/*-----------------------------------------------------------------------------
- *  Endless loop
- -----------------------------------------------------------------------------*/
 void loop() {
-
-    WlanSwitchLed();
-    //WlanScanner();
-    //BTScanner();
+  if ((millis() - lastTime) > timerDelay) {
+    String sensorReadings = getSensorReadings();
+    Serial.print(sensorReadings);
+    notifyClients(sensorReadings);
+    lastTime = millis();
+  }
+  ws.cleanupClients();
 }

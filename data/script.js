@@ -1,17 +1,24 @@
 
+// The gateway is the entry point to the WebSocket interface. 
+// window.location.hostname gets the current page address (the web server IP address).
 var gateway = `ws://${window.location.hostname}/ws`;
 var websocket;
-// Init web socket when the page loads
+
+// Add an event listener that will call the onload function when the web page loads.
 window.addEventListener('load', onload);
 
 function onload(event) {
     initWebSocket();
 }
-
+// The getReadings() function sends a message getReadings to the server to get the current sensor 
+// readings. Then, we must handle what happens when we receive that message on the server side (ESP32).
 function getReadings(){
     websocket.send("getReadings");
 }
 
+//The initWebSocket() function initializes a WebSocket connection on the gateway defined earlier. 
+// We also assign several callback functions for when the WebSocket connection is opened, closed, 
+// or when a message is received.
 function initWebSocket() {
     console.log('Trying to open a WebSocket connection…');
     websocket = new WebSocket(gateway);
@@ -32,6 +39,15 @@ function onClose(event) {
 }
 
 // Function that receives the message from the ESP32 with the readings
+// The server sends the readings in JSON format, for example:
+//{
+//    temperature: 20;
+//    humidity: 50;
+//    pressure: 1023;
+//}
+// The onMessage() function simply goes through all the key values (temperature, humidity,
+// pressure) and places them in the corresponding places on the HTML page.
+// The keys have the same name as the ids on the HTML page, which simplifies the function:
 function onMessage(event) {
     console.log(event.data);
     var myObj = JSON.parse(event.data);

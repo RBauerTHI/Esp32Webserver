@@ -4,6 +4,7 @@
         <title>ESP IOT DASHBOARD</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" type="image/png" href="favicon.png">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
         <link rel="stylesheet" type="text/css" href="style.css">
     </head>
     <body>
@@ -13,11 +14,11 @@
         <div class="content">
             <div class="card-grid">
                 <div class="card">
-                    <p class="card-title"><i class="fas fa-thermometer-threequarters" style="color:#059e8a;"></i> Temperature</p>
+                    <p class="card-title"><i class="fas fa-thermometer-three-quarters" style="color:#059e8a;"></i> Temperature</p>
                     <p class="reading"><span id="temperature"></span> &deg;C</p>
                 </div>
                 <div class="card">
-                    <p class="card-title"> Humidity</p>
+                    <p class="card-title"><i class="fas fa-tint" style="color:#00add6;"></i> Humidity</p>
                     <p class="reading"><span id="humidity"></span> &percnt;</p>
                 </div>
                 <div class="card">
@@ -26,6 +27,10 @@
                 </div>
             </div>
         </div>
+        <h2>ESP Async Web Server</h2>
+
+        <h4>Output - GPIO 12</h4><label class="switch"><input type="checkbox" onchange="toggleCheckbox(this)" id="12" ><span class="slider"></span></label>
+      
         <script src="script.js"></script>
     </body>
 </html>

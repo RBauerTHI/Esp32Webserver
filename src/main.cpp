@@ -17,6 +17,9 @@
 const char* ssid = "RudisBox";
 const char* password = "20BoxStar_15";
 
+bool ledState = 0;
+const int ledPin = 21;
+
 // Create AsyncWebServer object on port 80
 AsyncWebServer server(80);
 
@@ -25,6 +28,7 @@ AsyncWebSocket ws("/ws");
 
 // Json Variable to Hold Sensor Readings
 JSONVar readings;
+JSONVar led;
 
 // Timer variables
 unsigned long lastTime = 0;
@@ -67,22 +71,29 @@ void initWiFi() {
   Serial.println(WiFi.localIP());
 }
 
-void notifyClients(String sensorReadings) {
-  ws.textAll(sensorReadings);
+void notifyClients(String message) {
+  ws.textAll(message);
 }
 
 void handleWebSocketMessage(void *arg, uint8_t *data, size_t len) {
   AwsFrameInfo *info = (AwsFrameInfo*)arg;
   if (info->final && info->index == 0 && info->len == len && info->opcode == WS_TEXT) {
-    //data[len] = 0;
-    //String message = (char*)data;
+    data[len] = 0;
+    String message = (char*)data;
     // Check if the message is "getReadings"
-    //if (strcmp((char*)data, "getReadings") == 0) {
+    if (strcmp((char*)data, "getReadings") == 0) {
       //if it is, send current sensor readings
       String sensorReadings = getSensorReadings();
       Serial.print(sensorReadings);
       notifyClients(sensorReadings);
-    //}
+    }
+    else if (strcmp((char*)data, "toggle") == 0) {
+      ledState = !ledState;
+      digitalWrite(ledPin, ledState);
+      led["state"] = ledState ? "1" : "0";
+      Serial.print(JSON.stringify(led));
+      notifyClients(JSON.stringify(led));
+    }
   }
 }
 
@@ -110,6 +121,8 @@ void initWebSocket() {
 
 void setup() {
   Serial.begin(115200);
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
   initDHT();
   initWiFi();
   initLittleFS();

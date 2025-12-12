@@ -16,6 +16,7 @@ function getReadings(){
     websocket.send("getReadings");
 }
 
+
 //The initWebSocket() function initializes a WebSocket connection on the gateway defined earlier. 
 // We also assign several callback functions for when the WebSocket connection is opened, closed, 
 // or when a message is received.
@@ -31,6 +32,16 @@ function initWebSocket() {
 function onOpen(event) {
     console.log('Connection opened');
     getReadings();
+    initButton();
+  }
+
+function initButton() {
+    document.getElementById('button').addEventListener('click', toggle);
+    document.getElementById('button2').addEventListener('click', toggle);
+  }
+
+function toggle(){
+    websocket.send('toggle');
 }
 
 function onClose(event) {
@@ -55,6 +66,15 @@ function onMessage(event) {
 
     for (var i = 0; i < keys.length; i++){
         var key = keys[i];
+        if (key === "state") {
+            if (myObj[key] == "1"){
+                myObj[key] = "ON";
+                document.getElementById('button2').checked=true;
+            }else{
+                myObj[key] = "OFF";
+                 document.getElementById('button2').checked=false;
+            }
+        }
         document.getElementById(key).innerHTML = myObj[key];
     }
 }

@@ -26,11 +26,21 @@
                     <p class="reading"><span id="pressure"></span> hpa</p>
                 </div>
             </div>
+            <p></p>
+            <div class="card-grid">
+                <div class="card">
+                  <h2>Output - GPIO 21</h2>
+                  <p class="state">state: <span id="state"></span></p>
+                  <p><button id="button" class="button">Toggle</button></p>
+                </div>
+                <div class="card">
+                  <h2>Output - GPIO 21</h2>
+                  <label class="switch" >
+                    <input type="checkbox" id="button2" ><span class="slider" ></span>
+                </label>
+                </div>
+            </div>
         </div>
-        <h2>ESP Async Web Server</h2>
-
-        <h4>Output - GPIO 12</h4><label class="switch"><input type="checkbox" onchange="toggleCheckbox(this)" id="12" ><span class="slider"></span></label>
-      
         <script src="script.js"></script>
     </body>
 </html>

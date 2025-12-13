@@ -16,6 +16,12 @@ function getReadings(){
     websocket.send("getReadings");
 }
 
+// same as above, but for dateTime
+function getDateTime(){
+    websocket.send("getDateTime");
+}
+
+
 
 //The initWebSocket() function initializes a WebSocket connection on the gateway defined earlier. 
 // We also assign several callback functions for when the WebSocket connection is opened, closed, 
@@ -32,12 +38,17 @@ function initWebSocket() {
 function onOpen(event) {
     console.log('Connection opened');
     getReadings();
-    initButton();
-  }
-
-function initButton() {
+    getDateTime();
     document.getElementById('button').addEventListener('click', toggle);
     document.getElementById('button2').addEventListener('click', toggle);
+    document.getElementById('duration').addEventListener('change', changeDuration);
+  }
+
+function changeDuration() {
+    const localduration = {duration: document.getElementById('duration').value};
+    const jsonDuration = JSON.stringify(localduration);
+    console.log("Changing duration to: ", jsonDuration);
+    websocket.send(jsonDuration);
   }
 
 function toggle(){
@@ -54,7 +65,6 @@ function onClose(event) {
 //{
 //    temperature: 20;
 //    humidity: 50;
-//    pressure: 1023;
 //}
 // The onMessage() function simply goes through all the key values (temperature, humidity,
 // pressure) and places them in the corresponding places on the HTML page.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>ESP IOT DASHBOARD</title>
+        <title>Rudis Esp32</title>
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" type="image/png" href="favicon.png">
         <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
@@ -22,8 +22,11 @@
                     <p class="reading"><span id="humidity"></span> &percnt;</p>
                 </div>
                 <div class="card">
-                    <p class="card-title"> Pressure</p>
-                    <p class="reading"><span id="pressure"></span> hpa</p>
+                    <p class="card-title"> Time</p>
+                    <p class="dateTime">
+                        <span id="weekday"></span>, 
+                        <span id="formattedTime"></span>
+                    </p>
                 </div>
             </div>
             <p></p>
@@ -38,6 +41,13 @@
                   <label class="switch" >
                     <input type="checkbox" id="button2" ><span class="slider" ></span>
                 </label>
+                </div>
+            </div>
+            <p></p>
+            <div class="card-grid">
+                <div class="card">
+                    <label class="duration">Duration</label>
+                        <input type="time" id="duration" step="10"  >
                 </div>
             </div>
         </div>

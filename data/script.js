@@ -37,18 +37,39 @@ function initWebSocket() {
 // When websocket is established, call the getReadings() function
 function onOpen(event) {
     console.log('Connection opened');
-    getReadings();
-    getDateTime();
     document.getElementById('button').addEventListener('click', toggle);
     document.getElementById('button2').addEventListener('click', toggle);
     document.getElementById('duration').addEventListener('change', changeDuration);
+    document.getElementById('spId').addEventListener('change', getSwitchPoint);
+    document.getElementById('saveSettings').addEventListener('click', saveSwitchPointSettings);
+    getReadings();
+    getDateTime();
+    getSwitchPoint();
+  }
+
+function getSwitchPoint() {
+    const localSpId = document.getElementById("spId").value;
+    const jsonSetpoint = JSON.stringify({changeSpId: localSpId});
+    console.log("Changing setpoint to: ", jsonSetpoint);
+    websocket.send(jsonSetpoint);
   }
 
 function changeDuration() {
-    const localduration = {duration: document.getElementById('duration').value};
-    const jsonDuration = JSON.stringify(localduration);
+    const localduration = document.getElementById("duration").value;
+    let[hours, mins, secs] = localduration.split(":");
+    const jsonDuration = JSON.stringify({hours: hours, minutes: mins, seconds: secs});
     console.log("Changing duration to: ", jsonDuration);
     websocket.send(jsonDuration);
+  }
+
+function saveSwitchPointSettings() {
+    const localSpId = document.getElementById("spId").value;
+    const SpOnTime = document.getElementById("onTime").value;
+    const SpOffTime = document.getElementById("offTime").value;
+    const SpValveId = document.getElementById("valveId").value;
+    const jsonSwitchPointSettings = JSON.stringify({spId: localSpId, onTime: SpOnTime, offTime: SpOffTime, valveId: SpValveId});
+    console.log("Changing switchpoint settings to: ", jsonSwitchPointSettings);
+    websocket.send(jsonSwitchPointSettings);
   }
 
 function toggle(){
@@ -84,6 +105,9 @@ function onMessage(event) {
                 myObj[key] = "OFF";
                  document.getElementById('button2').checked=false;
             }
+        }
+        if ((key === "onTime") || (key === "offTime") || (key === "valveId")) {
+            document.getElementById(key).value = myObj[key];
         }
         document.getElementById(key).innerHTML = myObj[key];
     }

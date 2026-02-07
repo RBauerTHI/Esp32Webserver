@@ -22,8 +22,8 @@
                     <p class="reading"><span id="humidity"></span> &percnt;</p>
                 </div>
                 <div class="card">
-                    <p class="card-title"> Time</p>
-                    <p class="dateTime">
+                    <p class="card-title">Time</p>
+                    <p class="reading">
                         <span id="weekday"></span>, 
                         <span id="formattedTime"></span>
                     </p>
@@ -32,22 +32,70 @@
             <p></p>
             <div class="card-grid">
                 <div class="card">
-                  <h2>Output - GPIO 21</h2>
-                  <p class="state">state: <span id="state"></span></p>
-                  <p><button id="button" class="button">Toggle</button></p>
+                    <h2>Output - GPIO 21</h2>
+                    <p class="state">state: <span id="state"></span></p>
+                    <p><button id="button" class="button">Toggle</button></p>
                 </div>
                 <div class="card">
-                  <h2>Output - GPIO 21</h2>
-                  <label class="switch" >
-                    <input type="checkbox" id="button2" ><span class="slider" ></span>
-                </label>
+                    <h2>Output - GPIO 21</h2>
+                    <label class="switch" >
+                        <input type="checkbox" id="button2" ><span class="slider" ></span>
+                    </label>
                 </div>
             </div>
             <p></p>
             <div class="card-grid">
                 <div class="card">
-                    <label class="duration">Duration</label>
-                        <input type="time" id="duration" value = "00:00:00" step="10"  >
+                    <h2>Settings</h2>
+                    <p class="settings">
+                    <table>
+                        <tr>
+                            <td>Switchpoint</td>
+                            <td>
+                                <! we could use either a number input or a select dropdown >
+                                <!input type="number" id="spId" min="1" max="16" value = "1" >
+                                <select type="number" id="spId" min="1" max="16" value = "1" >
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                    <option value="8">8</option>
+                                    <option value="9">9</option>
+                                    <option value="10">10</option>
+                                    <option value="11">11</option>
+                                    <option value="12">12</option>
+                                    <option value="13">13</option>
+                                    <option value="14">14</option>
+                                    <option value="15">15</option>
+                                    <option value="16">16</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>On Time:</td>
+                            <td><input type="time" id="onTime" step="10"></td>
+                        </tr>
+                        <tr>
+                            <td>Off Time:</td>
+                            <td><input type="time" id="offTime" step="10"></td>
+                        </tr>
+                        <tr>
+                            <td>Valve:</td>
+                            <td><input type="number" id="valveId" min="1" max="16" value = "1"></td>
+                        </tr>
+                    </table>
+                        <button id="saveSettings" class="button">Save</button>
+                    </p>
+                </div>
+                <div class="card">
+                    <p class="settings">
+                        <label class="duration">Duration: 
+                            <input type="time" id="duration" value = "00:00:00" step="10"  >
+                        </label>
+                    </p>
                 </div>
             </div>
         </div>
